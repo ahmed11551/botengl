@@ -1,0 +1,94 @@
+﻿services:
+  api:
+    build:
+      context: .
+      dockerfile: ./Dockerfile.api
+    env_file:
+      - .env
+    volumes:
+      - ./:/app
+    ports:
+      - 8010:8010
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - DATABASE_USER=${DATABASE_USER}
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
+      - DATABASE_HOST=${DATABASE_HOST}
+      - DATABASE_PORT=${DATABASE_PORT}
+      - DATABASE_USERNAME=${DATABASE_USERNAME}
+      - REDIS_HOST=${REDIS_HOST}
+      - REDIS_PORT=${REDIS_PORT}
+      - REDIS_EXPIRE=${REDIS_EXPIRE}
+    networks:
+      - englishbot-network
+    restart: unless-stopped
+
+  bot:
+    build:
+      context: .
+      dockerfile: ./Dockerfile.bot
+    env_file:
+      - .env
+    volumes:
+      - ./:/app
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - BOT_TOKEN=${BOT_TOKEN}
+      - DATABASE_USER=${DATABASE_USER}
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
+      - DATABASE_HOST=${DATABASE_HOST}
+      - DATABASE_PORT=${DATABASE_PORT}
+      - DATABASE_USERNAME=${DATABASE_USERNAME}
+      - REDIS_HOST=${REDIS_HOST}
+      - REDIS_PORT=${REDIS_PORT}
+      - REDIS_EXPIRE=${REDIS_EXPIRE}
+      - YOO_TOKEN=${YOO_TOKEN}
+      - YOO_IDENTIFIER=${YOO_IDENTIFIER}
+      - CRYPTOBOT_TOKEN=${CRYPTOBOT_TOKEN}
+      - PRICE_MONTH=${PRICE_MONTH}
+      - PRICE_6_MONTH=${PRICE_6_MONTH}
+      - PRICE_12_MONTH=${PRICE_12_MONTH}
+    networks:
+      - englishbot-network
+    restart: unless-stopped
+
+  tasks:
+    build:
+      context: .
+      dockerfile: ./Dockerfile.tasks
+    env_file:
+      - .env
+    volumes:
+      - ./:/app
+    dns:
+      - 8.8.8.8
+      - 1.1.1.1
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      - BOT_TOKEN=${BOT_TOKEN}
+      - DATABASE_USER=${DATABASE_USER}
+      - DATABASE_PASSWORD=${DATABASE_PASSWORD}
+      - DATABASE_HOST=${DATABASE_HOST}
+      - DATABASE_PORT=${DATABASE_PORT}
+      - DATABASE_USERNAME=${DATABASE_USERNAME}
+      - REDIS_HOST=${REDIS_HOST}
+      - REDIS_PORT=${REDIS_PORT}
+      - REDIS_EXPIRE=${REDIS_EXPIRE}
+    depends_on:
+      - bot
+    networks:
+      - englishbot-network
+    restart: unless-stopped
+
+networks:
+  englishbot-network:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.30.0.0/16

@@ -1,0 +1,23 @@
+# name: Deploy to AWS
+
+# on:
+#   push:
+#     branches: [main]
+
+# jobs:
+#   deploy:
+#     runs-on: ubuntu-latest
+
+#     steps:
+#       - name: Deploy via SSH
+#         uses: appleboy/ssh-action@v0.1.6
+#         with:
+#           host: ${{ secrets.SSH_HOST }}
+#           username: root
+#           key: ${{ secrets.SSH_KEY }}
+#           script: |
+#             cd /root/EnglishBot
+#             git pull origin main
+#             docker compose down
+#             docker system prune -a --volumes -f
+#             docker compose up -d --build  

@@ -1,0 +1,26 @@
+FROM python:3.10.12-slim
+
+# Устанавливаем системные зависимости
+RUN apt-get update && apt-get install -y \
+    gcc \
+    && rm -rf /var/lib/apt/lists/*
+
+# Устанавливаем рабочую директорию
+WORKDIR /app
+
+# Копируем файл зависимостей
+COPY requirements.txt .
+
+# Устанавливаем зависимости
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Копируем исходный код
+COPY . .
+
+# Создаем директорию для логов
+RUN mkdir -p logs
+
+EXPOSE 8010
+
+# Команда по умолчанию - запускаем и FastAPI и Telegram Bot
+CMD ["sh", "-c", "python -m uvicorn quiz_service.main:app --host 0.0.0.0 --port 8010 & python main.py"]
